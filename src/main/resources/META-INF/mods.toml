@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "fantasyclasses"
+version = "${version}"
+displayName = "Fantasy Classes & Party"
+description = '''
+Class system (6 starting classes, levels 1-30, skill bar, class EXP) and a full party system.
+ระบบอาชีพ (6 อาชีพเริ่มต้น เลเวล 1-30 แถบสกิล) และระบบปาร์ตี้ ภาษาไทย/English
+Must be installed on both the server and the clients.
+'''
+
+[[dependencies.fantasyclasses]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.fantasyclasses]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"

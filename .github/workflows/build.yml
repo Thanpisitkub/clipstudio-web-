@@ -1,0 +1,85 @@
+name: Fantasy Classes - build, test, publish
+
+permissions:
+  contents: write
+
+on:
+  push:
+    branches: [ class-party ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Build
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle build --no-daemon 2>&1 | tee build.log
+
+      - name: Export compile classpath (dev helper)
+        if: always() && hashFiles('build.log') != ''
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          gradle exportClasspath --no-daemon 2>&1 | tee export.log
+          (cd build/classpath-export && zip -q -r ../../fc-classpath.zip .)
+          ls -la fc-classpath.zip
+
+      - name: Publish compile classpath to the toolchain release
+        if: always() && hashFiles('fc-classpath.zip') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete fc-toolchain --yes --cleanup-tag || true
+          gh release create fc-toolchain fc-classpath.zip --target class-party --prerelease \
+            --title "Compile classpath (developer helper, not a game file)" \
+            --notes "Deobfuscated Forge 1.20.1 compile classpath, used for fast offline javac checks."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fantasyclasses-jar
+          path: build/libs/fantasyclasses-forge-1.20.1-*.jar
+          if-no-files-found: error
+
+      - name: Publish jar to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete fantasyclasses-latest --yes --cleanup-tag || true
+          gh release create fantasyclasses-latest build/libs/fantasyclasses-forge-1.20.1-*.jar \
+            --target class-party --title "Fantasy Classes & Party (Forge 1.20.1)" \
+            --notes "Built automatically from the class-party branch."
+
+      - name: Publish logs to the ci-logs branch
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/ci
+          [ -f build.log ] && grep -E "error:|warning:|symbol:|location:|What went wrong" -A2 build.log | head -400 > /tmp/ci/errors.txt || true
+          [ -f build.log ] && tail -n 400 build.log > /tmp/ci/build-tail.log || true
+          [ -f export.log ] && tail -n 80 export.log > /tmp/ci/export-tail.log || true
+          echo "run ${{ github.run_id }} sha ${{ github.sha }}" > /tmp/ci/run.txt
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan ci-logs-class-party
+          git rm -rf . -q || true
+          cp /tmp/ci/* .
+          git add -A
+          git commit -q -m "ci logs"
+          git push -f origin ci-logs-class-party
