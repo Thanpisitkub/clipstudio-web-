@@ -111,6 +111,15 @@ public final class Tuning {
     public static final double KILL_EXP_BOSS = 4.0;
     public static final double KILL_EXP_PARTY_RANGE = 32.0;
 
+    // ---- passives (extra)
+    public static final double GRACE_RESIST_BASE = 0.30;
+    public static final double GRACE_RESIST_PER_TIER = 0.05;
+    public static final int SENSE_PERIOD_TICKS = 10;
+    public static final int SENSE_WARN_COOLDOWN_TICKS = 100;
+    public static final double DODGE_MAX = 0.50;
+    /** a Rogue step sound is only quietened when it comes from within this many blocks of the player */
+    public static final double STEP_SOUND_MATCH = 0.7;
+
     // ---- shared
     public static final int BLEED_TICKS = 100;
     public static final double CRIT_BASE_MULT = 1.5;

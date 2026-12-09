@@ -59,7 +59,7 @@ public final class Smoke {
     public static boolean hides(Mob mob, LivingEntity target) {
         if (CLOUDS.isEmpty()) return false;
         for (Cloud c : CLOUDS) {
-            if (c.left <= 0 || c.dim != mob.level().dimension()) continue;
+            if (c.left <= 0 || !c.dim.equals(mob.level().dimension())) continue;
             if (c.covers(mob.position()) || (target != null && c.covers(target.position()))) return true;
         }
         return false;

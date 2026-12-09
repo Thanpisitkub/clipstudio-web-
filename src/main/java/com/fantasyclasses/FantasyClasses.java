@@ -29,6 +29,7 @@ public class FantasyClasses {
         ModParticles.register(modBus);
         modBus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(CommonEvents.class);
+        MinecraftForge.EVENT_BUS.register(com.fantasyclasses.skill.Passives.class);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.fantasyclasses.client.ClientBootstrap.init(modBus));
     }
 

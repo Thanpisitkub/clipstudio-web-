@@ -30,6 +30,7 @@ public final class FcConfig {
         public final ForgeConfigSpec.BooleanValue applyClassHealth;
         public final ForgeConfigSpec.BooleanValue skillsHitPlayers;
         public final ForgeConfigSpec.BooleanValue skillsHitAllMobs;
+        public final ForgeConfigSpec.IntValue partyExpSharePercent;
         public final ForgeConfigSpec.BooleanValue partyFriendlyFire;
         public final ForgeConfigSpec.IntValue partyMaxSize;
         public final ForgeConfigSpec.IntValue partyInviteSeconds;
@@ -53,8 +54,8 @@ public final class FcConfig {
                     .define("applyClassHealth", true);
             skillsHitPlayers = b.comment("Offensive skills may damage other players (also needs server PvP on). Party members are never hit when partyFriendlyFire is false")
                     .define("skillsHitPlayers", true);
-            skillsHitAllMobs = b.comment("Offensive skills hit every mob. Default: only monsters and mobs that are attacking someone")
-                    .define("skillsHitAllMobs", false);
+            skillsHitAllMobs = b.comment("Offensive skills hit every mob (animals too). Turn off to hit only monsters and mobs that are attacking someone")
+                    .define("skillsHitAllMobs", true);
             maxSkillPacketsPerSecond = b.comment("Anti-spam: skill packets per second accepted from one player")
                     .defineInRange("maxSkillPacketsPerSecond", 10, 2, 100);
             b.pop();
@@ -70,6 +71,8 @@ public final class FcConfig {
                     .defineInRange("memberOfflineExpireHours", 72, 0, 8760);
             partyFriendlyFire = b.comment("Party members can damage each other with skills")
                     .define("partyFriendlyFire", false);
+            partyExpSharePercent = b.comment("Percent of the Class EXP of a kill that nearby party members get as well (0 = no sharing)")
+                    .defineInRange("partyExpSharePercent", 50, 0, 100);
             b.pop();
         }
     }
