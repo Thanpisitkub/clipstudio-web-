@@ -28,6 +28,7 @@ public class CoreTests {
         classData();
         statMath();
         lang();
+        passiveMath();
         System.out.println("tests passed=" + pass + " failed=" + fail);
         if (fail > 0) System.exit(1);
     }
@@ -312,5 +313,51 @@ public class CoreTests {
         }
         check(Lang.tr("en", "no.such.key").equals("no.such.key"), "missing key returns the key");
         Lang.setCurrent("th");
+    }
+
+    // ------------------------------------------------------------------ passives and kill EXP
+    static void passiveMath() {
+        double start = Tuning.FIGHTING_SPIRIT_START;
+        eq(StatMath.fightingSpirit(1.0), 0.0, "fighting spirit is off at full health");
+        eq(StatMath.fightingSpirit(start), 0.0, "fighting spirit starts at the threshold");
+        eq(StatMath.fightingSpirit(0.10), 1.0, "fighting spirit is full at 10% health");
+        eq(StatMath.fightingSpirit(0.0), 1.0, "fighting spirit is clamped at 0% health");
+        double prev = -1.0;
+        for (int i = 100; i >= 0; i--) {
+            double v = StatMath.fightingSpirit(i / 100.0);
+            check(v >= prev - 1e-12 && v >= 0.0 && v <= 1.0, "fighting spirit grows as health drops (" + i + "%)");
+            prev = v;
+        }
+        eq(StatMath.bushidoBonus(20, 20, false), 0.0, "bushido: no bonus against an equal enemy");
+        eq(StatMath.bushidoBonus(30, 20, false), Tuning.BUSHIDO_DMG, "bushido: bonus against 1.5x health");
+        eq(StatMath.bushidoBonus(29.9, 20, false), 0.0, "bushido: just below the ratio gives nothing");
+        eq(StatMath.bushidoBonus(10, 20, true), Tuning.BUSHIDO_BOSS_DMG, "bushido: boss bonus");
+        eq(StatMath.bushidoBonus(100, 0, false), 0.0, "bushido: zero own health is safe");
+
+        eq(StatMath.threatLevel(4, 0, 20), 0, "inspect: a chicken is harmless");
+        check(StatMath.threatLevel(20, 3, 20) >= 1, "inspect: a zombie is a threat");
+        eq(StatMath.threatLevel(300, 12, 20), 4, "inspect: a boss is deadly");
+        int last = -1;
+        for (double hp = 1; hp <= 400; hp += 7) {
+            int t = StatMath.threatLevel(hp, 6, 20);
+            check(t >= last && t >= 0 && t <= 4, "inspect: threat does not drop when health grows (" + hp + ")");
+            last = t;
+        }
+        check(StatMath.threatLevel(40, 3, 60) <= StatMath.threatLevel(40, 3, 20), "inspect: a sturdier viewer sees less danger");
+
+        check(Leveling.killExp(20, true, false) > Leveling.killExp(20, false, false), "kill exp: hostile gives more than passive");
+        check(Leveling.killExp(200, true, true) > Leveling.killExp(200, true, false), "kill exp: bosses give more");
+        check(Leveling.killExp(0, false, false) >= 1, "kill exp: at least 1");
+        check(Leveling.killExp(-5, true, false) >= 1, "kill exp: negative health is safe");
+        long lastExp = 0;
+        for (double hp = 1; hp <= 1000; hp *= 1.7) {
+            long e = Leveling.killExp(hp, true, false);
+            check(e >= lastExp, "kill exp grows with health (" + hp + ")");
+            lastExp = e;
+        }
+        // a first level needs a sensible number of kills (not a handful, not hundreds)
+        long zombie = Leveling.killExp(20, true, false);
+        long kills = (Leveling.expToNext(1) + zombie - 1) / zombie;
+        check(kills >= 3 && kills <= 40, "level 2 needs a sensible number of zombie kills: " + kills);
     }
 }
