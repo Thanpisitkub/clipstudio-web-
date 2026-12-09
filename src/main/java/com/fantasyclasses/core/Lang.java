@@ -79,7 +79,20 @@ public final class Lang {
     private static String arg(String lang, Object o) {
         if (o == null) return "";
         String s = String.valueOf(o);
-        if (s.length() > 1 && s.charAt(0) == '@') return tr(lang, s.substring(1));
+        if (s.length() > 1 && s.charAt(0) == '@') {
+            String body = s.substring(1);
+            if (body.indexOf('|') > 0) {
+                // several keys: "@a|@b|c" -> "A, B, C"
+                StringBuilder sb = new StringBuilder();
+                for (String part : body.split("\\|")) {
+                    if (part.isEmpty()) continue;
+                    if (sb.length() > 0) sb.append(", ");
+                    sb.append(tr(lang, part.charAt(0) == '@' ? part.substring(1) : part));
+                }
+                return sb.toString();
+            }
+            return tr(lang, body);
+        }
         return s;
     }
 

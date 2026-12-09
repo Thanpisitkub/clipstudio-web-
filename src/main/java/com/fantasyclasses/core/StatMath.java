@@ -36,5 +36,33 @@ public final class StatMath {
         return clamp(d, -8.0, 24.0);
     }
 
+    /** 0..1: how strongly Fighting Spirit is active (0 above 60% health, 1 at 10% health or less) */
+    public static double fightingSpirit(double hpFraction) {
+        double t = (Tuning.FIGHTING_SPIRIT_START - hpFraction) / (Tuning.FIGHTING_SPIRIT_START - 0.10);
+        return clamp(t, 0.0, 1.0);
+    }
+
+    /** Bushido Spirit damage bonus against a stronger enemy (0, 0.10, or 0.15 for bosses) */
+    public static double bushidoBonus(double targetMaxHealth, double ownMaxHealth, boolean boss) {
+        if (boss) return Tuning.BUSHIDO_BOSS_DMG;
+        if (ownMaxHealth > 0 && targetMaxHealth >= ownMaxHealth * Tuning.BUSHIDO_HP_RATIO) return Tuning.BUSHIDO_DMG;
+        return 0.0;
+    }
+
+    /**
+     * Rough danger rating of a monster for the Inspect skill: 0 harmless, 1 low, 2 medium, 3 high, 4 deadly.
+     * Compares the monster's health * attack against the viewer's own health.
+     */
+    public static int threatLevel(double targetMaxHealth, double targetAttack, double ownMaxHealth) {
+        double power = Math.max(1.0, targetMaxHealth) * (1.0 + Math.max(0.0, targetAttack) / 4.0);
+        double ratio = power / (60.0 * Math.max(4.0, ownMaxHealth) / 20.0);
+        if (targetAttack <= 0.0 && targetMaxHealth <= 12.0) return 0;
+        if (ratio < 0.25) return 0;
+        if (ratio < 0.70) return 1;
+        if (ratio < 1.50) return 2;
+        if (ratio < 3.50) return 3;
+        return 4;
+    }
+
     public static double clamp(double v, double lo, double hi) { return v < lo ? lo : Math.min(v, hi); }
 }

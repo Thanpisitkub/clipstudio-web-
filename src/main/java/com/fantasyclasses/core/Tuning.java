@@ -91,6 +91,26 @@ public final class Tuning {
     public static final int BLOSSOM_TICKS = 24;
     public static final double BLOSSOM_DAMAGE = 10.0;
 
+    // ---- extra numbers used by the skill code
+    public static final double BLESSING_CRIT = 0.10;
+    public static final double BACKSTAB_CONE_COS = 0.60;
+    public static final double BACKSTAB_BEHIND_DOT = -0.30;
+    public static final double SHIELD_BASH_SPEED = 1.5;
+    public static final int SHIELD_BASH_MAX_HITS = 3;
+    public static final double SHIELD_BASH_SHIELD_MULT = 1.5;
+    public static final int CLEAVE_ARMOR_DAMAGE = 12;
+    public static final double CLEAVE_CONE_COS = 0.34;
+    public static final int PARRY_STAGGER_TICKS = 24;
+    public static final double PARRY_COUNTER_RANGE = 5.0;
+    public static final double BLOSSOM_NORMAL_MULT = 0.4;
+    public static final double BLOSSOM_FINISH_MULT = 1.5;
+    public static final double BLOSSOM_CIRCLE = 2.2;
+    public static final double HEAL_EXP_PER_HP = 0.5;
+    public static final double KILL_EXP_FACTOR = 4.0;
+    public static final double KILL_EXP_PASSIVE = 0.25;
+    public static final double KILL_EXP_BOSS = 4.0;
+    public static final double KILL_EXP_PARTY_RANGE = 32.0;
+
     // ---- shared
     public static final int BLEED_TICKS = 100;
     public static final double CRIT_BASE_MULT = 1.5;

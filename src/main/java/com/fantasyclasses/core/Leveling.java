@@ -60,6 +60,14 @@ public final class Leveling {
         return new Gain(lv, e, gained);
     }
 
+    /** Class EXP for killing a creature: grows with the square root of its health, small for passive animals. */
+    public static long killExp(double maxHealth, boolean hostile, boolean boss) {
+        double base = Math.sqrt(Math.max(1.0, maxHealth)) * Tuning.KILL_EXP_FACTOR;
+        if (!hostile) base *= Tuning.KILL_EXP_PASSIVE;
+        if (boss) base *= Tuning.KILL_EXP_BOSS;
+        return Math.max(1L, Math.round(base));
+    }
+
     /** total EXP needed to reach the given level from level 1 */
     public static long totalExpFor(int level) {
         long t = 0;
