@@ -63,8 +63,8 @@ jobs:
         run: |
           gh release delete fantasyclasses-latest --yes --cleanup-tag || true
           gh release create fantasyclasses-latest build/libs/fantasyclasses-forge-1.20.1-*.jar \
-            --target class-party --title "Fantasy Classes & Party (Forge 1.20.1)" \
-            --notes "Built automatically from the class-party branch."
+            --target class-party --prerelease --title "Fantasy Classes & Party (Forge 1.20.1)" \
+            --notes "Automatic build of the class-party branch. Work in progress: automated in-game tests are not finished yet."
 
       - name: Publish logs to the ci-logs branch
         if: always()
