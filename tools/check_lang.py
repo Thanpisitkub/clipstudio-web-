@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG_DIR = os.path.join(ROOT, "src", "main", "resources", "assets", "fantasyclasses", "mylang")
 JAVA_DIR = os.path.join(ROOT, "src", "main", "java")
 
-PREFIXES = ("msg", "party", "ui", "trait", "threat", "kit", "tooltip", "hud", "info", "cmd", "key", "settings")
+PREFIXES = ("msg", "party", "ui", "trait", "threat", "kit", "tooltip", "hud", "info", "cmd", "settings")
 KEY_RE = re.compile(r'"((?:%s)\.[A-Za-z0-9_.]*[A-Za-z0-9_])"' % "|".join(PREFIXES))
 PH_RE = re.compile(r"\{(\d+)\}")
 
@@ -58,7 +58,7 @@ def split_args(text, start):
     return [a for a in args if a != ""], i
 
 # method name -> number of leading arguments before the key
-CALLS = {"Msg.chat": 1, "Msg.action": 1, "Msg.both": 1, "say": 1, "Lang.tr": 1, "Lang.t": 0}
+CALLS = {"Msg.chat": 1, "Msg.action": 1, "Msg.both": 1, "say": 1, "Lang.tr": 1, "Lang.t": 0, "t": 0, "ClientState.t": 0}
 
 def main():
     th, en = load("th"), load("en")
@@ -75,6 +75,8 @@ def main():
             text = f.read()
         rel = os.path.relpath(path, ROOT)
         for m in KEY_RE.finditer(text):
+            if text[max(0, m.start() - 11):m.start()] == "startsWith(":
+                continue  # a prefix test, not a key
             used.setdefault(m.group(1), rel)
         for name, lead in CALLS.items():
             for m in re.finditer(r"(?<![A-Za-z0-9_.])" + re.escape(name) + r"\(", text):
